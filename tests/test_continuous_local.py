@@ -931,3 +931,69 @@ def test_latency_table_averages_only_turns_every_arm_timed():
     assert lines[2].split(" | ")[2:6] == ["3", "3.00", "167", "3.00"]
     assert lines[3].split(" | ")[2:6] == ["3", "4.00", "233", "18.00"]
     assert latency.common_turns({"arms": {}}) == {}
+
+
+def test_latency_arm_order_rotates_per_repeat():
+    from experiments.continuous import latency
+
+    arms = ["a", "b", "c"]
+    assert [latency.arm_order(arms, r) for r in range(4)] == [
+        ["a", "b", "c"],
+        ["b", "c", "a"],
+        ["c", "a", "b"],
+        ["a", "b", "c"],
+    ]
+    assert latency.arm_order([], 2) == []
+
+
+def _latency_run(a_secs, b_secs, canary=0.5):
+    def rows(secs):
+        return [{"t": 2 * i, "tokens": 1000, "new": 100, "secs": s} for i, s in enumerate(secs)]
+
+    return {
+        "arms": {
+            "a": {
+                "x": {
+                    "rows": [*rows(a_secs), {"t": 99, "tokens": 9, "skipped": "over window"}],
+                    "canary_secs": canary,
+                }
+            },
+            "b": {"x": {"rows": [*rows(b_secs), rows([9.0])[0] | {"t": 99}], "canary_secs": 0.6}},
+        }
+    }
+
+
+def test_latency_median_rows_takes_each_turns_median_and_keeps_skips():
+    from experiments.continuous import latency
+
+    runs = [
+        _latency_run([1.0, 2.0], [2.0, 2.0]),
+        _latency_run([3.0, 2.0], [2.0, 4.0]),
+        _latency_run([50.0, 2.0], [2.0, 3.0]),
+    ]
+    merged = latency.median_rows(runs)
+    a = merged["a"]["x"]
+    assert [r.get("secs") for r in a["rows"]] == [3.0, 2.0, None]
+    assert a["rows"][2]["skipped"] == "over window"
+    assert a["total_secs"] == 5.0 and a["mean_secs"] == 2.5
+    assert [r["secs"] for r in merged["b"]["x"]["rows"]] == [2.0, 3.0, 9.0]
+    assert latency.median_rows(runs[:1]) == runs[0]["arms"]
+
+
+def test_latency_spread_table_reports_run_to_run_variation_on_common_turns():
+    from experiments.continuous import latency
+
+    runs = [
+        _latency_run([1.0, 3.0], [2.0, 2.0]),
+        _latency_run([2.0, 4.0], [2.0, 2.0], canary=0.7),
+    ]
+    result = {"arms": latency.median_rows(runs), "repeats": runs}
+    lines = latency.spread_table(result).splitlines()
+    a = lines[2].split(" | ")
+    # The over-window turn b timed (9 s) is not a common turn, so it is in neither mean.
+    assert a[1:7] == ["2.00, 3.00", "2.50", "0.707", "28.3%", "2.00", "3.00"]
+    assert a[8].rstrip(" |") == "0.50-0.70"
+    b = lines[3].split(" | ")
+    assert b[1:5] == ["2.00, 2.00", "2.00", "0.000", "0.0%"]
+    assert latency.spread_table({"arms": {}, "repeats": runs[:1]}) == ""
+    assert latency.spread_table({"arms": {}}) == ""
