@@ -313,3 +313,19 @@ its own code.
     POSIX-only and the README says so. No other platform-specific construct was found in the new non-live tests.
   - **Report.** `open_failures` leaves out budget halts, matching `resume_skip`. Regenerating the set F report changed only
     its timestamp.
+- **2026-12-17 — latency replay repeated (5 passes), to settle how far the timings can be trusted.**
+  - **Why.** The 2026-11-22 table was one pass per arm on three transcripts, after a first replay that had been 5-7x slow.
+    One pass cannot separate an arm's cost from the machine's state.
+  - **Method.** `latency.py --repeats 5`: token streams built before any timing, model loaded once, arm order rotated per
+    repeat, a fixed 2,048-token canary timed before each pass, warm-up chunk discarded. The table uses each turn's median;
+    `spread_table` gives the per-repeat means. 75 minutes, 0 API calls. Machine in ordinary use (CPU jobs from another
+    project, swap in use), no other model job.
+  - **Numbers.** Common-turn mean s/turn over 86 turns, mean of 5 repeats (SD): qthresh 2.72 (0.08), tloosy 3.45 (0.20),
+    cfrzm 2.90 (0.03). Canary 2.2-2.8 s throughout. Single turns: median max/min ratio 1.05-1.07, but half of the 16 turns
+    above 26.5k tokens of context varied more than 1.5-fold (worst 1.4 s to 11.3 s), all in row118's qthresh and tloosy.
+  - **Reading.** The means are trustworthy to a few percent; the 5-7x of the discarded run did not recur and its cause was
+    not re-created. Within a transcript the arm order is stable across repeats and follows new tokens and context length;
+    across the three transcripts it changes. The claim is unchanged (about equal cost, qthresh fewest new tokens, only
+    cfrzm fits every turn), with one addition: cfrzm is the steadiest because it stays clear of the window.
+  - **Not done.** More transcripts (n is still 3), a deliberately contended run, a test of the memory-pressure explanation.
+  - **Where.** Branch `exp/latency-repeats`, cut from `main` (the `feat/continuous-local` branch was merged as PR #9).
