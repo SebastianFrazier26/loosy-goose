@@ -611,6 +611,9 @@ turns all of them timed. The order between arms changes from transcript to trans
 arm is shown to be faster. The self-summary arm prefills about 13% fewer new tokens per turn;
 freeze is the only arm that fit Qwen's window on every turn. A first replay was discarded
 because another GPU job overlapped it and made the same turns five to seven times slower.
+Repeating the replay five times (2026-12-17) put the run-to-run spread of those means at 1–6%,
+with freeze the steadiest; single turns on contexts near the window still swing several-fold, and
+within one transcript the order of the arms is stable and follows token counts.
 [Results](results/exp_continuous_latency.md).
 
 ## Methodology and lessons learned
@@ -663,6 +666,11 @@ gains nothing measurable.
 
 Each item states what is known and how it would be tested. All downstream tests should use a
 fresh held-out set, a non-summarising probe writer, and a fixed call cap.
+
+None of these is planned. On 2026-12-20 the four follow-ups left open after the slot-compression
+work were closed: line-keep is not productised, the slot experiment is closed, and the budget
+split (item 2) and the GPT-answerer confirmation (item 6) will not be run. The tool stays
+extractive only. The list is kept as a record of what was not tested, for anyone picking it up.
 
 1. **Local hybrid.** Local summaries fill only 37–67% of their budget. Fill the rest with loosy's
    verbatim selection, as the frontier hybrid did. Known: the frontier hybrid matched the
