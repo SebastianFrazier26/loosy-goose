@@ -667,6 +667,11 @@ gains nothing measurable.
 Each item states what is known and how it would be tested. All downstream tests should use a
 fresh held-out set, a non-summarising probe writer, and a fixed call cap.
 
+None of these is planned. On 2026-12-20 the four follow-ups left open after the slot-compression
+work were closed: line-keep is not productised, the slot experiment is closed, and the budget
+split (item 2) and the GPT-answerer confirmation (item 6) will not be run. The tool stays
+extractive only. The list is kept as a record of what was not tested, for anyone picking it up.
+
 1. **Local hybrid.** Local summaries fill only 37–67% of their budget. Fill the rest with loosy's
    verbatim selection, as the frontier hybrid did. Known: the frontier hybrid matched the
    summary; whether a local hybrid beats plain loosy is open. Test: set-D-style run, local
