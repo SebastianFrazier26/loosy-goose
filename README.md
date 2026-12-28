@@ -164,6 +164,24 @@ content, and marks compacted requests with a header line, so nothing is rewritte
 Flags, the state directory, the optional `X-Loosy-Goose-Session` per-conversation header and
 the known limitations are in the [writeup](docs/WRITEUP.md#continuous-compaction-for-local-models).
 
+## Configuration
+
+There is no config file; everything is a flag or an optional environment variable.
+
+| what | how | default |
+| --- | --- | --- |
+| compression rate | `--level light\|medium\|heavy`, `--keep R` or `--target-tokens N` (CLI); `level`, `keep`, `target_tokens` (MCP tools) | `medium`, keep 0.33 |
+| recent tail kept verbatim by `/loosy` | `protect_tail_tokens=N` | 4,000 tokens |
+| Claude Code session directory | `CLAUDE_CONFIG_DIR` | `~/.claude` |
+| Codex session directory | `CODEX_HOME` | `~/.codex` |
+| embedding model cache | `HF_HOME` (Hugging Face's own variable) | `~/.cache/huggingface` |
+| proxy listen address and port | `--host`, `--port` | `127.0.0.1:8765` |
+| proxy context window and trigger | `--window N`, `--start-at F` | none, 0.0 |
+| proxy per-conversation state | `--state-dir PATH` | `~/.cache/loosy-goose/continuous` |
+
+`loosy-goose compress --help` and `loosy-goose proxy --help` list every flag. Nothing reads a
+`.env` file; [.env.example](.env.example) only lists the variables above.
+
 ## How it works
 
 1. **Segment** the transcript: prose paragraphs, code blocks and tool calls kept whole, tool
@@ -187,8 +205,9 @@ uv run pytest                                      # tests
 uv run ruff check . && uv run ruff format --check . && uv run mypy src
 ```
 
-Experiments need the `slot` extra too (mlx-lm and spaCy) and live in `experiments/`; the
-contributor and agent guide is [CLAUDE.md](CLAUDE.md). The demo site in `site/` is a Vite +
+Experiments need the `slot` extra too (mlx-lm and spaCy) and live in `experiments/`. How to
+send a change is in [CONTRIBUTING.md](CONTRIBUTING.md); the detailed contributor and agent guide
+is [CLAUDE.md](CLAUDE.md). The demo site in `site/` is a Vite +
 TypeScript page deployed to GitHub Pages from `main`.
 
 ## Data and privacy

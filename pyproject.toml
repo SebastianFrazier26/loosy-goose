@@ -1,7 +1,7 @@
 [project]
 name = "loosy-goose"
 version = "0.1.0"
-description = "Lossy text compression for LLM context compaction via eigen-dimension semantic spaces."
+description = "Lossy, extractive compression for LLM agent sessions: keeps verbatim pieces of a transcript at a token budget, on CPU, with no model calls."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -9,6 +9,18 @@ authors = [
     { name = "Sebastian Frazier", email = "sebastianfrazier26@gmail.com" }
 ]
 requires-python = ">=3.12"
+keywords = ["llm", "context-compression", "compaction", "mcp", "claude-code", "codex", "agents"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing",
+    "Typing :: Typed",
+]
 dependencies = [
     "numpy>=2.5.3",
     "scipy>=1.18.1",
@@ -16,6 +28,13 @@ dependencies = [
     "tree-sitter>=0.25,<0.26",
     "tree-sitter-language-pack>=1.16.2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/SebastianFrazier26/loosy-goose"
+Documentation = "https://github.com/SebastianFrazier26/loosy-goose/blob/main/docs/WRITEUP.md"
+Demo = "https://sebastianfrazier26.github.io/loosy-goose/"
+Issues = "https://github.com/SebastianFrazier26/loosy-goose/issues"
+Changelog = "https://github.com/SebastianFrazier26/loosy-goose/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 embed = [

@@ -8,10 +8,10 @@ that you then resume. Both call the `handoff_session` tool of the `loosy-goose-m
 From a clone:
 
 ```
-uv tool install --editable "$HOME/Developer/loosy-goose[embed,mcp]"
+uv tool install --editable "/path/to/loosy-goose[embed,mcp]"
 ```
 
-(Use the path of your own clone if it is elsewhere.) From a release (replace `vX.Y.Z`):
+(Give the absolute path of your clone.) From a release (replace `vX.Y.Z`):
 
 ```
 uv tool install --torch-backend cpu "loosy-goose[embed,mcp] @ git+https://github.com/SebastianFrazier26/loosy-goose@vX.Y.Z"
